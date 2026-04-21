@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Pole Dimming Logic Calculator</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f9; }
+        .calculator { background: white; padding: 20px; border-radius: 8px; max-width: 500px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        label { font-weight: bold; display: block; margin-top: 15px; }
+        input, select { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; }
+        .results { margin-top: 25px; padding: 15px; background: #eef2f5; border-radius: 5px; border-left: 5px solid #0056b3; }
+        .highlight { color: #0056b3; font-weight: bold; font-size: 1.2em; }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <h2>Dimming Logic Calculator</h2>
+
+    <label for="eMax">Lighting Classes C for Conflict Areas (EN 13201):</label>
+    <select id="eMax">
+        <option value="50">C0 Class - 50 lx</option>
+        <option value="30">C1 Class - 30 lx</option>
+        <option value="20" selected>C2 Class - 20 lx</option>
+        <option value="15">C3 Class - 15 lx</option>
+        <option value="10">C4 Class - 10 lx</option>
+        <option value="7.5">C5 Class - 7.5 lx</option>
+    </select>
+
+
+    <label for="eTarget">Lighting Classes P for Pedestrian Areas (EN 13201):</label>
+    <select id="eTarget">
+        <option value="15">P1 Class - 15 lx</option>
+        <option value="10" selected>P2 Class - 10 lx</option>
+        <option value="7.5">P3 Class - 7.5 lx</option>
+        <option value="5.0">P4 Class - 5 lx</option>
+        <option value="3.0">P5 Class - 3 lx</option>
+        <option value="2.0">P6 Class - 2 lx</option>
+    </select>
+
+    <label for="eEmpty">Baseline / Empty (E_empty) in Lux:</label>
+    <input type="number" id="eEmpty" value="2" min="1" max="10">
+
+    <div class="results">
+        <p><strong>Target Lux (E_target):</strong> <span id="targetLux">--</span> Lux</p>
+        <p><strong>Baseline PWM (Idle):</strong> <span id="basePWM" class="highlight">--</span>%</p>
+        <p><strong>Active Pedestrian PWM:</strong> <span id="activePWM" class="highlight">--</span>%</p>
+    </div>
+</div>
+
+<script>
+    const eMaxInput = document.getElementById('eMax');
+    const eEmptyInput = document.getElementById('eEmpty');
+    const eTargetInput = document.getElementById('eTarget');
+
+
+    function calculate() {
+        const eMax = parseFloat(eMaxInput.value);
+        const eEmpty = parseFloat(eEmptyInput.value);
+        const eTarget = parseFloat(eTargetInput.value);
+
+        // Step 2: Calculate Percentages
+        let activePWM = (eTarget / eMax) * 100;
+        let basePWM = (eEmpty / eMax) * 100;
+
+        // Cap at 100% just in case the requirement exceeds the hardware
+        if (activePWM > 100) activePWM = 100;
+
+        // Update the UI
+        document.getElementById('targetLux').innerText = eTarget.toFixed(2);
+        document.getElementById('basePWM').innerText = basePWM.toFixed(1);
+        document.getElementById('activePWM').innerText = activePWM.toFixed(1);
+    }
+
+    // Add event listeners to recalculate when the user changes a value
+    eMaxInput.addEventListener('input', calculate);
+    eEmptyInput.addEventListener('input', calculate);
+    eTargetInput.addEventListener('input', calculate);
+
+    // Run once on load
+    calculate();
+</script>
+
+</body>
+</html>
